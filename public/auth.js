@@ -2,6 +2,7 @@
 const loginButton = document.querySelector('#login-button');
 const logoutButton = document.querySelector('#logout-button');
 const userInfo = document.querySelector('#user-info');
+const appContent = document.querySelector('#app-content');
 
 const { origin } = window.location;
 const callbackQuery = new URLSearchParams(location.search);
@@ -63,6 +64,7 @@ export async function initializeAuth() {
     return null;
   }
 
+  appContent.hidden = false;
   userInfo.textContent = `Logged in as ${user.name || user.email}`;
 
   async function getAccessToken() {

@@ -2,6 +2,7 @@
 import mongoose from 'mongoose';
 import { connectDatabase } from '../../server/database.js';
 import { Expense } from '../../server/models.js';
+import { getTabloomUserId, signInRequired } from '../../server/auth.js';
 
 function getExpenseId(request) {
   return new URL(request.url).pathname.split('/').pop();
@@ -10,6 +11,12 @@ function getExpenseId(request) {
 
 // Update an entire expense
 export async function PUT(request) {
+  const ownerId = await getTabloomUserId(request);
+
+  if (!ownerId) {
+    return signInRequired();
+  }
+
   try {
     const id = getExpenseId(request);
     const body = await request.json();
@@ -82,8 +89,8 @@ export async function PUT(request) {
       updates.is_paid = body.is_paid;
     }
 
-    const expense = await Expense.findByIdAndUpdate(
-      id,
+    const expense = await Expense.findOneAndUpdate(
+      { _id: id, ownerId },
       updateOperation,
       { new: true, runValidators: true }
     );
@@ -120,6 +127,12 @@ export async function PUT(request) {
 
 // Update a participant's payment status
 export async function PATCH(request) {
+  const ownerId = await getTabloomUserId(request);
+
+  if (!ownerId) {
+    return signInRequired();
+  }
+
   try {
     const id = getExpenseId(request);
     const body = await request.json();
@@ -133,7 +146,7 @@ export async function PATCH(request) {
 
     await connectDatabase();
 
-    const expense = await Expense.findById(id);
+    const expense = await Expense.findOne({ _id: id, ownerId });
 
     if (!expense) {
       return Response.json(
@@ -194,12 +207,18 @@ export async function PATCH(request) {
 
 // Delete an expense
 export async function DELETE(request) {
+  const ownerId = await getTabloomUserId(request);
+
+  if (!ownerId) {
+    return signInRequired();
+  }
+
   try {
     const id = getExpenseId(request);
 
     await connectDatabase();
 
-    const expense = await Expense.findByIdAndDelete(id);
+    const expense = await Expense.findOneAndDelete({ _id: id, ownerId });
 
     if (!expense) {
       return Response.json(

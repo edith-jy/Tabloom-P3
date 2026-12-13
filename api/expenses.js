@@ -2,12 +2,19 @@
 import mongoose from 'mongoose';
 import { connectDatabase } from '../server/database.js';
 import { Expense } from '../server/models.js';
+import { getTabloomUserId, signInRequired } from '../server/auth.js';
 
-export async function GET() {
+export async function GET(request) {
+  const ownerId = await getTabloomUserId(request);
+
+  if (!ownerId) {
+    return signInRequired();
+  }
+
   try {
     await connectDatabase();
 
-    const expenses = await Expense.find().lean();
+    const expenses = await Expense.find({ ownerId }).lean();
 
     return Response.json(expenses);
   } catch (error) {
@@ -22,15 +29,14 @@ export async function GET() {
 
 
 export async function POST(request) {
+  const ownerId = await getTabloomUserId(request);
+
+  if (!ownerId) {
+    return signInRequired();
+  }
+
   try {
     const body = await request.json();
-
-    if (!Array.isArray(body.participants) || body.participants.length === 0) {
-      return Response.json(
-        { error: 'At least one participant is required.' },
-        { status: 400 }
-      );
-    }
 
     // Validate participant information first
     for (const person of body.participants) {
@@ -79,7 +85,10 @@ export async function POST(request) {
 
     await connectDatabase();
 
-    const expense = new Expense(body);
+    const expense = new Expense({
+      ...body,
+      ownerId
+  });
     await expense.save();
 
     return Response.json(expense, { status: 201 });

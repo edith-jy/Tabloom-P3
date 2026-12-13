@@ -1,3 +1,15 @@
+import { initializeAuth } from './auth.js';
+async function authenticatedFetch(url, options = {}) {
+  const token = await window.getAccessToken();
+
+  const headers = new Headers(options.headers || {});
+  headers.set('Authorization', `Bearer ${token}`);
+
+  return fetch(url, {
+    ...options,
+    headers
+  });
+}
 
 const form = document.querySelector('#expense-form');
 const formMessage = document.querySelector('#form-message');
@@ -287,7 +299,7 @@ function showInlineEditor(article, expense) {
     message.textContent = 'Saving changes...';
 
     try {
-      const response = await fetch(
+      const response = await authenticatedFetch(
         `/api/expenses/${encodeURIComponent(expense._id)}`,
         {
           method: 'PUT',
@@ -603,7 +615,7 @@ async function loadExpenses() {
   expensesList.textContent = 'Loading expenses...';
 
   try {
-    const response = await fetch('/api/expenses');
+    const response = await authenticatedFetch('/api/expenses');
 
     if (!response.ok) {
       throw new Error('Unable to load expenses.');
@@ -632,7 +644,7 @@ async function togglePayment(expense, participantName) {
   formMessage.textContent = 'Updating payment status...';
 
   try {
-    const response = await fetch(
+    const response = await authenticatedFetch(
       `/api/expenses/${encodeURIComponent(expense._id)}`,
       {
         method: 'PATCH',
@@ -686,7 +698,7 @@ async function confirmDelete() {
   formMessage.textContent = 'Deleting expense...';
 
   try {
-    const response = await fetch(`/api/expenses/${encodeURIComponent(expense._id)}`, {
+    const response = await authenticatedFetch(`/api/expenses/${encodeURIComponent(expense._id)}`, {
       method: 'DELETE'
     });
 
@@ -752,7 +764,7 @@ form.addEventListener('submit', async event => {
     : 'Adding expense...';
 
   try {
-    const response = await fetch(url, {
+    const response = await authenticatedFetch(url, {
       method: isEditing ? 'PUT' : 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(data)
@@ -780,6 +792,18 @@ form.addEventListener('submit', async event => {
 });
 
 
-loadExpenses();
+initializeAuth()
+  .then(auth => {
+    if (!auth) return;
+
+    window.getAccessToken = auth.getAccessToken;
+
+    loadExpenses();
+  })
+  .catch(error => {
+    console.error('Authentication error:', error);
+    document.querySelector('#user-info').textContent =
+      'Unable to initialize login. Please refresh.';
+  });
 
 currentUser.addEventListener('change', updateOutstanding);

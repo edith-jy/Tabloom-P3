@@ -38,6 +38,11 @@ const expenseSchema = new mongoose.Schema({
     maxlength: 100
   },
 
+  ownerId: {
+    type: String,
+    required: true
+  },
+
   paid_by: {
     type: String,
     required: true,

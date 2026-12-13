@@ -3,6 +3,7 @@ const loginButton = document.querySelector('#login-button');
 const logoutButton = document.querySelector('#logout-button');
 const userInfo = document.querySelector('#user-info');
 const appContent = document.querySelector('#app-content');
+const guestContent = document.querySelector('#guest-content');
 
 const { origin } = window.location;
 const callbackQuery = new URLSearchParams(location.search);
@@ -59,13 +60,16 @@ export async function initializeAuth() {
   loginButton.hidden = Boolean(user);
   logoutButton.hidden = !user;
 
-  if (!user) {
-    userInfo.textContent = 'Please log in to use Tabloom.';
-    return null;
-  }
+if (!user) {
+  appContent.hidden = true;
+  guestContent.hidden = false;
+  userInfo.textContent = '';
+  return null;
+}
 
-  appContent.hidden = false;
-  userInfo.textContent = `Logged in as ${user.name || user.email}`;
+guestContent.hidden = true;
+appContent.hidden = false;
+userInfo.textContent = `${user.name || user.email}`;
 
   async function getAccessToken() {
     return client.getTokenSilently();

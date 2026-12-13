@@ -20,8 +20,10 @@
 <body>
   <main class="container">
     <header>
-      <h1>Tabloom</h1>
-      <p>Keep track of shared expenses</p>
+      <div class="header-brand">
+        <h1>Tabloom</h1>
+        <p>Keep track of shared expenses</p>
+      </div>
 
       <div id="auth-section">
         <span id="user-info"></span>
@@ -30,6 +32,16 @@
       </div>
     </header>
 
+<section id="guest-content" class="welcome-section" hidden>
+  <div class="welcome-content">
+    <h2>Shared expenses, made easier.</h2>
+    <p>
+      Keep track of group expenses, split costs between people,
+      and see who still owes what, all in one place.
+    </p>
+  </div>
+</section>
+
 <div id="app-content" hidden>
 <div class="dashboard">
   <div class="dashboard-left">
@@ -37,7 +49,7 @@
     <section class="summary">
       <h2>Your balance</h2>
 
-      <label for="current-user">Viewing as</label>
+      <label for="current-user">Show balance for</label>
       <select id="current-user">
         <option value="Josh">Josh</option>
         <option value="Nicole">Nicole</option>
